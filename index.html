@@ -1,0 +1,90 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>May I be your boyfriend?</title>
+<meta name="claude:search" content="A simple burgundy red page with a stitched heart that asks may i be your boyfriend. Every answer leads to yes, then confetti with a popping sound.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<style>
+/* layout: one stitched heart, centered, answers below */
+:root{--bg:#160104;--heart:#5c0a1c;--stitch:#c9606f;--cream:#fdeef0;color-scheme:dark}
+html,body{height:100%}
+body{background:radial-gradient(circle at 50% 40%,#450713,var(--bg) 75%);color:var(--cream);font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;overflow:hidden}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#heart{display:block;width:min(100%,380px,62vh);position:relative;border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer}
+#heart svg{display:block;width:100%}
+#heart.asked{cursor:default}
+#label{position:absolute;left:14%;right:14%;top:22%;height:42%;display:flex;align-items:center;justify-content:center;font-size:clamp(2rem,9vw,2.8rem);font-weight:600;line-height:1;text-align:center}
+#answers{display:flex;gap:18px;min-height:56px;align-items:center}
+.b{font:inherit;font-size:1.7rem;min-width:120px;border:2px solid var(--cream);border-radius:40px;padding:6px 28px;cursor:pointer;background:var(--cream);color:var(--bg)}
+.no{background:transparent;color:var(--cream)}
+button:focus-visible{outline:2px solid var(--stitch);outline-offset:6px}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+</style>
+
+<main>
+  <button id="heart">
+    <svg viewBox="0 0 200 180" aria-hidden="true">
+      <path fill="#5c0a1c" d="M100 170C60 142 8 106 8 58C8 28 30 8 56 8C76 8 92 20 100 38C108 20 124 8 144 8C170 8 192 28 192 58C192 106 140 142 100 170Z"/>
+      <path fill="none" stroke="#c9606f" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="7 7" d="M100 158C65 133 18 101 18 58C18 34 35 18 56 18C76 18 92 32 100 53C108 32 124 18 144 18C165 18 182 34 182 58C182 101 135 133 100 158Z"/>
+    </svg>
+    <span id="label" aria-live="polite">press here</span>
+  </button>
+  <div id="answers"></div>
+</main>
+<canvas id="c"></canvas>
+
+<script>
+const heart=document.getElementById('heart'),label=document.getElementById('label'),answers=document.getElementById('answers');
+let audio;
+
+heart.onclick=()=>{
+  if(heart.classList.contains('asked'))return;
+  heart.classList.add('asked');
+  label.textContent='may i be your boyfriend?';
+  answers.innerHTML='<button class="b">yes</button><button class="b no">no</button>';
+  const [y,n]=answers.children;
+  y.onclick=yes;
+  // pressing no just turns it into another yes
+  n.onclick=()=>{n.textContent='yes';n.className='b';n.onclick=yes};
+};
+
+// confetti popper: a few noisy bursts plus little sparkles
+function popSound(){
+  audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+  audio.resume();
+  const now=audio.currentTime,rate=audio.sampleRate;
+  [0,.18,.34].forEach(d=>{
+    const buf=audio.createBuffer(1,rate*.35,rate),data=buf.getChannelData(0);
+    for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.exp(-i/(rate*.05));
+    const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+    src.buffer=buf;f.type='highpass';f.frequency.value=700;g.gain.value=.5;
+    src.connect(f).connect(g).connect(audio.destination);src.start(now+d);
+  });
+  for(let i=0;i<24;i++){
+    const t=now+.1+Math.random()*1.1,o=audio.createOscillator(),g=audio.createGain();
+    o.frequency.value=2000+Math.random()*3000;
+    g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.13);
+  }
+}
+
+function confetti(){
+  const c=document.getElementById('c'),x=c.getContext('2d');
+  c.width=innerWidth;c.height=innerHeight;
+  const col=['#f7d9df','#c2364f','#fff','#e8a0ac','#d9a441'];
+  const p=Array.from({length:220},(_,i)=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*4,a:Math.random()*6,c:col[i%5]}));
+  let f=0;
+  (function step(){
+    x.clearRect(0,0,c.width,c.height);
+    p.forEach(q=>{q.y+=q.v;q.a+=.1;q.x+=Math.sin(q.a);x.fillStyle=q.c;x.fillRect(q.x,q.y,9,5+Math.abs(Math.sin(q.a))*7)});
+    if(++f<600)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height);
+  })();
+}
+
+function yes(){
+  label.textContent='hi girlfriend \u{1F970}';
+  answers.innerHTML='';
+  popSound();confetti();
+}
+</script>
+
+</body></html>
